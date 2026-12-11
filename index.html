@@ -27,6 +27,35 @@
 #x{position:absolute;top:9px;right:9px;z-index:2;background:#fff;color:#202124;border:0;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer;box-shadow:0 1px 5px #0003}
 .leaflet-control-zoom a{color:#202124!important}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:760px){#topbar{top:8px;left:8px;right:8px;min-height:unset;flex-wrap:wrap;gap:8px;padding:10px}.brand{min-width:0;flex:1}.brand h1{font-size:16px}#q{order:3;width:100%;max-width:none}#t{flex:1;max-width:none}#lang{margin-left:0}#panel{left:8px;top:auto;bottom:8px;width:calc(100% - 16px);height:37vh;max-height:330px}#stats{padding:9px 12px}.statgrid{grid-template-columns:repeat(3,1fr)}.stat.total{grid-column:auto}.stat{padding:7px}.stat strong{font-size:17px}.stat span{font-size:10px}.sec{padding:9px 12px}#card{left:8px;right:8px;bottom:calc(37vh + 18px);width:auto;max-height:45vh}#card .gallery img{height:140px}}
+
+/* Warm editorial palette: softer than pure white, with calm teal accents */
+:root{--ink:#263238;--muted:#68777b;--line:#e3e0d7;--blue:#287b78;--red:#c94b45;--orange:#d98242;--yellow:#d8ad45;--pale:#6d9eae;--gray:#8a9295}
+body{background:#e9e7df;color:#263238}
+#map{background:#e9e7df}
+#topbar,#panel,#card{background:#fbfaf6}
+#topbar{border:1px solid #e5e1d7;box-shadow:0 4px 18px #27343a1c}
+.brand h1{color:#24383b;letter-spacing:-.02em}
+.brand p{color:#748184}
+#q{background:#f0eee7;color:#263238}
+#q:focus{background:#fff;box-shadow:0 0 0 2px #8ab7b1}
+#t{background:#f8f7f2;border-color:#dedbd1;color:#33474a}
+#lang{color:#246d69;border-color:#d9e4df;background:#f5f8f4}
+#panel{border:1px solid #e5e1d7;box-shadow:0 4px 18px #27343a1c}
+#stats{background:#f8f7f1;border-bottom-color:#e5e1d7}
+#stats h2,.sec h2{color:#718080}
+.stat{background:#f0eee7}
+.stat.total{background:#e5efeb}.stat.total strong{color:#286e68}
+.stat strong{color:#34494a}
+.sec{border-bottom-color:#e8e4da}
+.chip{color:#344348}.chip b{color:#788487}
+.city{color:#344348}.city:hover,.city.sel{background:#edf2ee}
+.city em{background:#4d8982}
+#card{border:1px solid #e5e1d7;box-shadow:0 5px 22px #27343a2b}
+#card .ph,#card .gallery{background:#eeece5}
+#card p{color:#68777b}
+#card .st{color:#344348}
+#x{background:#fbfaf6;color:#344348}
+.leaflet-control-zoom a{background:#fbfaf6!important;border-color:#ddd9cf!important}
 </style></head><body>
 <div id="map"></div>
 <div id="topbar"><div class="brand"><h1 id="title">Карта пошкоджених об'єктів</h1><p id="cnt"></p></div><input id="q" type="search" placeholder="Пошук за адресою"><select id="t"></select><button id="lang" type="button">EN</button></div>
@@ -40,7 +69,7 @@ const DM=[['повністю зруйновано','#e0382f'],['значне п�
 const COL=Object.fromEntries(DM);
 const PHOTO=(id)=>'photos/'+id+'.jpg';
 const map=L.map('map',{zoomControl:true}).setView([48.18,37.4],11);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO',subdomains:'abcd',maxZoom:20}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community',maxNativeZoom:19,maxZoom:20}).addTo(map);
 const lg=L.layerGroup().addTo(map);
 let off=new Set(),city='',first=true;
 const $=id=>document.getElementById(id);
@@ -51,7 +80,7 @@ const T={
 };
 const statusEN={"повністю зруйновано":"Completely destroyed","значне пошкодження":"Severe damage","часткове пошкодження":"Partial damage","незначне пошкодження":"Minor damage","невідомо":"Unknown"};
 const typeEN={"багатоквартирний будинок":"Apartment building","приватний житловий будинок":"Private house","інше":"Other","тип не вказано":"Type not specified","крамниця / магазин":"Shop / store","комунальний об'єкт":"Municipal property","підприємство":"Business"};
-const cityEN={"Новогродівка":"Novohrodivka","Михайлівка":"Mykhailivka","Галицинівка":"Halytsynivka","Карлівка":"Karlivka","Маринівка":"Marynivka","Лісівка":"Lisivka","Мемрик":"Memryk"};
+const cityEN={"Бажане":"Bazhane","Галицинівка":"Halytsynivka","Калинове":"Kalynove","Карлівка":"Karlivka","Комишівка":"Komyshivka","Лісівка":"Lisivka","Маринівка":"Marynivka","Мемрик":"Memryk","Миколаївка":"Mykolaivka","Михайлівка":"Mykhailivka","Новогродівка":"Novohrodivka","Орлівка":"Orlivka","Птиче":"Ptyche"};
 const tr=v=>lang==='en'?(statusEN[v]||typeEN[v]||cityEN[v]||v):v;
 function applyLanguage(){
  const x=T[lang];document.documentElement.lang=lang;
