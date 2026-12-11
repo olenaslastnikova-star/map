@@ -59,7 +59,7 @@ function applyLanguage(){
  $('totalLabel').textContent=x.total;$('destroyedLabel').textContent=x.destroyed;$('damagedLabel').textContent=x.damaged;
  $('damageTitle').textContent=x.damage;$('placesTitle').textContent=x.places;$('lang').textContent=lang==='uk'?'EN':'UA';
  $('x').ariaLabel=x.close;
- $('t').options[0].textContent=x.allTypes;
+ $('t').innerHTML='<option value="">'+x.allTypes+'</option>'+types.map(t=>`<option value="${t}">${tr(t)}</option>`).join('');
  draw();
 }
 $('lang').onclick=()=>{lang=lang==='uk'?'en':'uk';applyLanguage();};
