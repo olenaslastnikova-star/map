@@ -103,8 +103,8 @@ $('lang').onclick=()=>{lang=lang==='uk'?'en':'uk';applyLanguage();};
 
 const types=[...new Set(D.map(d=>d[6]))].sort();
 $('t').innerHTML='<option value="">'+T[lang].allTypes+'</option>'+types.map(t=>`<option value="${t}">${tr(t)}</option>`).join('');
-function norm(v){return String(v??'').toLocaleLowerCase('uk-UA').replace(/[’‘`']/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()}
-function base(skipDm){const q=norm($('q').value),tokens=q.split(/\\s+/).filter(Boolean),t=$('t').value;
+function norm(v){return String(v??'').toLocaleLowerCase('uk-UA').replace(/[’‘`']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function base(skipDm){const q=norm($('q').value),tokens=q.split(/\s+/).filter(Boolean),t=$('t').value;
  return D.filter(d=>{const hay=norm([d[0],d[1],d[2],d[3],d[2]+' '+d[3],d[1]+' '+d[2]+' '+d[3]].join(' '));
  return (!city||d[1]===city)&&(!t||d[6]===t)&&(!tokens.length||tokens.every(x=>hay.includes(x)))&&(skipDm||!off.has(d[7]))})}
 function draw(){
