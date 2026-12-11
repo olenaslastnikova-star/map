@@ -128,7 +128,9 @@ function show(d){
  $('ph').innerHTML='<div class="ph">'+T[lang].loading+'</div>';
  $('bd').innerHTML=`<h3>${d[2]}, ${d[3]}</h3><p>${tr(d[1])}</p><p>${tr(d[6])}</p><span class="st"><i style="background:${c}"></i>${tr(d[7])}</span>`;
  $('card').style.display='block';
- const names=[d[0]+'.jpg',...Array.from({length:26},(_,i)=>d[0]+'_'+String.fromCharCode(97+i)+'.jpg')];
+ const exts=['jpg','jpeg','png','webp'];
+ const stems=[String(d[0]),...Array.from({length:26},(_,i)=>String(d[0])+'_'+String.fromCharCode(97+i))];
+ const names=stems.flatMap(stem=>exts.map(ext=>stem+'.'+ext));
  Promise.all(names.map(src=>new Promise(resolve=>{
   const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
  }))).then(results=>{
