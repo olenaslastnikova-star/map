@@ -44,6 +44,26 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{at
 const lg=L.layerGroup().addTo(map);
 let off=new Set(),city='',first=true;
 const $=id=>document.getElementById(id);
+let lang='uk';
+const T={
+ uk:{title:"Карта пошкоджених об'єктів",search:"Пошук за адресою або вулицею",allTypes:"Усі типи об'єктів",stats:"Загальна статистика",total:"Усього об'єктів",destroyed:"Повністю зруйновано",damaged:"Пошкоджено",damage:"Ступінь пошкодження",places:"Населені пункти",all:"Усі",shown:"Показано",of:"з",objects:"об'єктів",noPhoto:"Фото ще не додано",loading:"Завантаження фото…",address:"Адреса",type:"Тип об'єкта",status:"Статус",close:"Закрити"},
+ en:{title:"Damaged Properties Map",search:"Search by address or street",allTypes:"All property types",stats:"Overview",total:"Total properties",destroyed:"Completely destroyed",damaged:"Damaged",damage:"Damage level",places:"Settlements",all:"All",shown:"Showing",of:"of",objects:"properties",noPhoto:"No photos added yet",loading:"Loading photos…",address:"Address",type:"Property type",status:"Status",close:"Close"}
+};
+const statusEN={"повністю зруйновано":"Completely destroyed","значне пошкодження":"Severe damage","часткове пошкодження":"Partial damage","незначне пошкодження":"Minor damage","невідомо":"Unknown"};
+const typeEN={"багатоквартирний будинок":"Apartment building","приватний житловий будинок":"Private house","інше":"Other","тип не вказано":"Type not specified","крамниця / магазин":"Shop / store","комунальний об'єкт":"Municipal property","підприємство":"Business"};
+const cityEN={"Новогродівка":"Novohrodivka","Михайлівка":"Mykhailivka","Галицинівка":"Halytsynivka","Карлівка":"Karlivka","Маринівка":"Marynivka","Лісівка":"Lisivka","Мемрик":"Memryk"};
+const tr=v=>lang==='en'?(statusEN[v]||typeEN[v]||cityEN[v]||v):v;
+function applyLanguage(){
+ const x=T[lang];document.documentElement.lang=lang;
+ $('title').textContent=x.title;$('q').placeholder=x.search;$('statsTitle').textContent=x.stats;
+ $('totalLabel').textContent=x.total;$('destroyedLabel').textContent=x.destroyed;$('damagedLabel').textContent=x.damaged;
+ $('damageTitle').textContent=x.damage;$('placesTitle').textContent=x.places;$('lang').textContent=lang==='uk'?'EN':'UA';
+ $('x').ariaLabel=x.close;
+ $('t').options[0].textContent=x.allTypes;
+ draw();
+}
+$('lang').onclick=()=>{lang=lang==='uk'?'en':'uk';applyLanguage();};
+
 const types=[...new Set(D.map(d=>d[6]))].sort();
 $('t').innerHTML='<option value="">Усі типи об\'єктів</option>'+types.map(t=>`<option>${t}</option>`).join('');
 function base(skipDm){const q=$('q').value.trim().toLowerCase(),t=$('t').value;
@@ -55,25 +75,25 @@ function draw(){
   L.circleMarker([d[4],d[5]],{radius:11,stroke:false,fillColor:c,fillOpacity:.16,interactive:false}).addTo(lg);
   L.circleMarker([d[4],d[5]],{radius:5,color:'#12161d',weight:1,fillColor:c,fillOpacity:.95}).addTo(lg).on('click',()=>show(d))});
  $('cnt').textContent='Показано '+vis.length+' з '+D.length+' об\'єктів';
- $('chips').innerHTML=DM.map(([n,c])=>`<button class="chip ${off.has(n)?'off':''}" data-n="${n}"><i style="background:${c};color:${c}"></i>${n}<b>${all.filter(d=>d[7]===n).length}</b></button>`).join('');
+ $('chips').innerHTML=DM.map(([n,c])=>`<button class="chip ${off.has(n)?'off':''}" data-n="${n}"><i style="background:${c};color:${c}"></i>${tr(n)}<b>${all.filter(d=>d[7]===n).length}</b></button>`).join('');
  const cc={};base(false).concat([]).forEach(d=>cc[d[1]]=(cc[d[1]]||0)+1);
  const cs=Object.entries(D.filter(d=>(!$('t').value||d[6]===$('t').value)&&!off.has(d[7])).reduce((a,d)=>(a[d[1]]=(a[d[1]]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
  const mx=cs.length?cs[0][1]:1;
- $('cities').innerHTML=`<button class="city ${city?'':'sel'}" data-c=""><span>Усі</span></button>`+cs.map(([n,k])=>`<button class="city ${city===n?'sel':''}" data-c="${n}"><span>${n}<span>${k}</span></span><em style="width:${Math.max(4,k/mx*100)}%"></em></button>`).join('');
+ $('cities').innerHTML=`<button class="city ${city?'':'sel'}" data-c=""><span>${T[lang].all}</span></button>`+cs.map(([n,k])=>`<button class="city ${city===n?'sel':''}" data-c="${n}"><span>${tr(n)}<span>${k}</span></span><em style="width:${Math.max(4,k/mx*100)}%"></em></button>`).join('');
  if(vis.length&&(first||fit)){map.fitBounds(L.latLngBounds(vis.map(d=>[d[4],d[5]])),{padding:[40,40],maxZoom:17});first=false;fit=false}
 }
 let fit=false;
 function show(d){
  const c=COL[d[7]];
- $('ph').innerHTML='<div class="ph">Завантаження фото…</div>';
- $('bd').innerHTML=`<h3>${d[2]}, ${d[3]}</h3><p>${d[1]}</p><p>${d[6]}</p><span class="st"><i style="background:${c}"></i>${d[7]}</span>`;
+ $('ph').innerHTML='<div class="ph">'+T[lang].loading+'</div>';
+ $('bd').innerHTML=`<h3>${d[2]}, ${d[3]}</h3><p>${tr(d[1])}</p><p>${tr(d[6])}</p><span class="st"><i style="background:${c}"></i>${tr(d[7])}</span>`;
  $('card').style.display='block';
  const names=[d[0]+'.jpg',...Array.from({length:26},(_,i)=>d[0]+'_'+String.fromCharCode(97+i)+'.jpg')];
  Promise.all(names.map(src=>new Promise(resolve=>{
   const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
  }))).then(results=>{
   const photos=results.filter(x=>x.ok).map(x=>x.src);
-  if(!photos.length){$('ph').innerHTML='<div class="ph">Фото ще не додано</div>';return}
+  if(!photos.length){$('ph').innerHTML='<div class="ph">'+T[lang].noPhoto+'</div>';return}
   let current=0;
   $('ph').innerHTML='<div class="gallery"><img id="galleryImage" alt="Фото об’єкта"><button class="gbtn gprev" id="galleryPrev" aria-label="Попереднє фото">‹</button><button class="gbtn gnext" id="galleryNext" aria-label="Наступне фото">›</button><span class="gcount" id="galleryCount"></span></div>';
   const render=()=>{$('galleryImage').src='photos/'+photos[current];$('galleryCount').textContent=(current+1)+' / '+photos.length;$('galleryPrev').style.display=photos.length>1?'block':'none';$('galleryNext').style.display=photos.length>1?'block':'none'};
