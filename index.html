@@ -29,6 +29,12 @@ input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid va
 #card{position:absolute;z-index:1000;right:16px;bottom:16px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:none;box-shadow:0 8px 30px #0008}
 #card .ph{height:170px;background:#0e1218;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
 #card img{width:100%;height:170px;object-fit:cover;display:block}
+#card .gallery{position:relative;background:#0e1218}
+#card .gallery img{width:100%;height:190px;object-fit:contain;display:block}
+#card .gbtn{position:absolute;top:50%;transform:translateY(-50%);background:#000b;color:#fff;border:0;border-radius:50%;width:32px;height:32px;font-size:22px;cursor:pointer}
+#card .gprev{left:8px}#card .gnext{right:8px}
+#card .gcount{position:absolute;bottom:8px;right:10px;background:#000b;color:#fff;padding:2px 8px;border-radius:12px;font:13px system-ui}
+
 #card .bd{padding:12px 14px 14px}
 #card h3{margin:0 0 2px;font:700 19px/1.2 Alegreya,Georgia,serif}
 #card p{margin:2px 0;color:var(--mut)}
@@ -77,11 +83,25 @@ function draw(){
  if(vis.length&&(first||fit)){map.fitBounds(L.latLngBounds(vis.map(d=>[d[4],d[5]])),{padding:[40,40],maxZoom:17});first=false;fit=false}
 }
 let fit=false;
-function show(d){const c=COL[d[7]];
- $('ph').innerHTML='<div class="ph" id="phi">Фото ще не додано</div>';
- const im=new Image();im.alt=d[2]+' '+d[3];im.onload=()=>{$('ph').innerHTML='';$('ph').appendChild(im)};im.src=PHOTO(d[0]);
+function show(d){
+ const c=COL[d[7]];
+ $('ph').innerHTML='<div class="ph">Завантаження фото…</div>';
  $('bd').innerHTML=`<h3>${d[2]}, ${d[3]}</h3><p>${d[1]}</p><p>${d[6]}</p><span class="st"><i style="background:${c}"></i>${d[7]}</span>`;
- $('card').style.display='block'}
+ $('card').style.display='block';
+ const names=[d[0]+'.jpg',...Array.from({length:26},(_,i)=>d[0]+'_'+String.fromCharCode(97+i)+'.jpg')];
+ Promise.all(names.map(src=>new Promise(resolve=>{
+  const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
+ }))).then(results=>{
+  const photos=results.filter(x=>x.ok).map(x=>x.src);
+  if(!photos.length){$('ph').innerHTML='<div class="ph">Фото ще не додано</div>';return}
+  let current=0;
+  $('ph').innerHTML='<div class="gallery"><img id="galleryImage" alt="Фото об’єкта"><button class="gbtn gprev" id="galleryPrev" aria-label="Попереднє фото">‹</button><button class="gbtn gnext" id="galleryNext" aria-label="Наступне фото">›</button><span class="gcount" id="galleryCount"></span></div>';
+  const render=()=>{$('galleryImage').src='photos/'+photos[current];$('galleryCount').textContent=(current+1)+' / '+photos.length;$('galleryPrev').style.display=photos.length>1?'block':'none';$('galleryNext').style.display=photos.length>1?'block':'none'};
+  $('galleryPrev').onclick=()=>{current=(current-1+photos.length)%photos.length;render()};
+  $('galleryNext').onclick=()=>{current=(current+1)%photos.length;render()};
+  render();
+ });
+}
 $('x').onclick=()=>$('card').style.display='none';
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.n;off.has(n)?off.delete(n):off.add(n);draw()};
 $('cities').onclick=e=>{const b=e.target.closest('.city');if(!b)return;city=b.dataset.c;fit=true;draw()};
