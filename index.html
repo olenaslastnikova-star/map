@@ -69,7 +69,7 @@ const DM=[['повністю зруйновано','#e0382f'],['значне п�
 const COL=Object.fromEntries(DM);
 const PHOTO=(id)=>'photos/'+id+'.jpg';
 const map=L.map('map',{zoomControl:true}).setView([48.18,37.4],11);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community',maxNativeZoom:19,maxZoom:20}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',subdomains:'abc',maxZoom:19}).addTo(map);
 const lg=L.layerGroup().addTo(map);
 let off=new Set(),city='',first=true;
 const $=id=>document.getElementById(id);
