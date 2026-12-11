@@ -104,7 +104,7 @@ function draw(){
   L.circleMarker([d[4],d[5]],{radius:11,stroke:false,fillColor:c,fillOpacity:.16,interactive:false}).addTo(lg);
   L.circleMarker([d[4],d[5]],{radius:5,color:'#12161d',weight:1,fillColor:c,fillOpacity:.95}).addTo(lg).on('click',()=>show(d))});
  $('cnt').textContent=T[lang].shown+' '+vis.length+' '+T[lang].of+' '+D.length+' '+T[lang].objects;
- $('totalStat').textContent=D.length; $('destroyedStat').textContent=D.filter(d=>d[7]==='повністю зруйновано').length; $('damagedStat').textContent=D.filter(d=>['значне пошкодження','часткове пошкодження','незначне пошкодження'].includes(d[7])).length;
+ $('totalStat').textContent=D.length; $('destroyedStat').textContent=D.filter(d=>d[7]==='повністю зруйновано').length; $('damagedStat').textContent=D.filter(d=>['значне пошкодження','часткове пошкодження','незначне пошкодження','частково зруйновано','пошкоджено'].includes(d[7])).length;
  $('chips').innerHTML=DM.map(([n,c])=>`<button class="chip ${off.has(n)?'off':''}" data-n="${n}"><i style="background:${c};color:${c}"></i>${tr(n)}<b>${all.filter(d=>d[7]===n).length}</b></button>`).join('');
  const cc={};base(false).concat([]).forEach(d=>cc[d[1]]=(cc[d[1]]||0)+1);
  const cs=Object.entries(D.filter(d=>(!$('t').value||d[6]===$('t').value)&&!off.has(d[7])).reduce((a,d)=>(a[d[1]]=(a[d[1]]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
