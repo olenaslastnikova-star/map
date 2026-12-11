@@ -134,7 +134,7 @@ function show(d){
  Promise.all(names.map(src=>new Promise(resolve=>{
   const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
  }))).then(results=>{
-  const photos=results.filter(x=>x.ok).map(x=>x.src);
+  const photos=stems.map(stem=>results.find(x=>x.ok&&x.src.startsWith(stem+'.'))).filter(Boolean).map(x=>x.src);
   if(!photos.length){$('ph').innerHTML='<div class="ph">'+T[lang].noPhoto+'</div>';return}
   let current=0;
   $('ph').innerHTML='<div class="gallery"><img id="galleryImage" alt="Фото об’єкта"><button class="gbtn gprev" id="galleryPrev" aria-label="Попереднє фото">‹</button><button class="gbtn gnext" id="galleryNext" aria-label="Наступне фото">›</button><span class="gcount" id="galleryCount"></span></div>';
