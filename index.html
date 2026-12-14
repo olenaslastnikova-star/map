@@ -132,7 +132,60 @@ function show(d){
  $('bd').innerHTML=`<h3>${d[2]}, ${d[3]}</h3><p>${tr(d[1])}</p><p>${tr(d[6])}</p><span class="st"><i style="background:${c}"></i>${tr(d[7])}</span>`;
  $('card').style.display='block';
  const prefix=String(d[0]);
- const pattern=new RegExp('^'+prefix+'(?:_[a-z])?\\.(?:jpe?g|png|webp)
+ const pattern=new RegExp('^'+prefix+'(?:_[a-z])?\\.(?:jpe?g|png|webp)PHOTO_FILES.filter(name=>pattern.test(name));
+ Promise.all(candidates.map(src=>new Promise(resolve=>{
+  const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
+ }))).then(results=>{
+  if(request!==photoRequest)return;
+  const photos=results.filter(x=>x.ok).map(x=>x.src);
+  if(!photos.length){$('ph').innerHTML='<div class="ph">'+T[lang].noPhoto+'</div>';return}
+  let current=0;
+  $('ph').innerHTML='<div class="gallery"><img id="galleryImage" alt="Фото об’єкта"><button class="gbtn gprev" id="galleryPrev" aria-label="Попереднє фото">‹</button><button class="gbtn gnext" id="galleryNext" aria-label="Наступне фото">›</button><span class="gcount" id="galleryCount"></span></div>';
+  const render=()=>{$('galleryImage').src='photos/'+photos[current];$('galleryCount').textContent=(current+1)+' / '+photos.length;$('galleryPrev').style.display=photos.length>1?'block':'none';$('galleryNext').style.display=photos.length>1?'block':'none';$('zoomImage').src='photos/'+photos[current];$('zoomCount').textContent=(current+1)+' / '+photos.length;$('zoomPrev').style.display=photos.length>1?'block':'none';$('zoomNext').style.display=photos.length>1?'block':'none'};
+  const step=delta=>{current=(current+delta+photos.length)%photos.length;render()};
+  $('galleryPrev').onclick=()=>step(-1);$('galleryNext').onclick=()=>step(1);
+  $('galleryImage').onclick=()=>{$('photoZoom').classList.add('open')};
+  $('zoomPrev').onclick=()=>step(-1);$('zoomNext').onclick=()=>step(1);
+  render();
+ });
+}
+$('x').onclick=()=>$('card').style.display='none';
+$('zoomClose').onclick=()=>$('photoZoom').classList.remove('open');
+$('photoZoom').onclick=e=>{if(e.target===$('photoZoom'))$('photoZoom').classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('photoZoom').classList.remove('open');if($('photoZoom').classList.contains('open')){if(e.key==='ArrowLeft')$('zoomPrev').click();if(e.key==='ArrowRight')$('zoomNext').click()}});
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.n;off.has(n)?off.delete(n):off.add(n);draw()};
+$('cities').onclick=e=>{const b=e.target.closest('.city');if(!b)return;city=b.dataset.c;fit=true;draw()};
+$('q').oninput=()=>{if($('q').value.trim())city='';fit=true;draw()};$('q').onkeydown=e=>{if(e.key==='Enter'){fit=true;draw()}};$('t').onchange=()=>{fit=true;draw()};
+draw();
+</script></body></html>
+,'i');
+ const candidates=PHOTO_FILES.filter(name=>pattern.test(name));
+ Promise.all(candidates.map(src=>new Promise(resolve=>{
+  const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
+ }))).then(results=>{
+  if(request!==photoRequest)return;
+  const photos=results.filter(x=>x.ok).map(x=>x.src);
+  if(!photos.length){$('ph').innerHTML='<div class="ph">'+T[lang].noPhoto+'</div>';return}
+  let current=0;
+  $('ph').innerHTML='<div class="gallery"><img id="galleryImage" alt="Фото об’єкта"><button class="gbtn gprev" id="galleryPrev" aria-label="Попереднє фото">‹</button><button class="gbtn gnext" id="galleryNext" aria-label="Наступне фото">›</button><span class="gcount" id="galleryCount"></span></div>';
+  const render=()=>{$('galleryImage').src='photos/'+photos[current];$('galleryCount').textContent=(current+1)+' / '+photos.length;$('galleryPrev').style.display=photos.length>1?'block':'none';$('galleryNext').style.display=photos.length>1?'block':'none';$('zoomImage').src='photos/'+photos[current];$('zoomCount').textContent=(current+1)+' / '+photos.length;$('zoomPrev').style.display=photos.length>1?'block':'none';$('zoomNext').style.display=photos.length>1?'block':'none'};
+  const step=delta=>{current=(current+delta+photos.length)%photos.length;render()};
+  $('galleryPrev').onclick=()=>step(-1);$('galleryNext').onclick=()=>step(1);
+  $('galleryImage').onclick=()=>{$('photoZoom').classList.add('open')};
+  $('zoomPrev').onclick=()=>step(-1);$('zoomNext').onclick=()=>step(1);
+  render();
+ });
+}
+$('x').onclick=()=>$('card').style.display='none';
+$('zoomClose').onclick=()=>$('photoZoom').classList.remove('open');
+$('photoZoom').onclick=e=>{if(e.target===$('photoZoom'))$('photoZoom').classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('photoZoom').classList.remove('open');if($('photoZoom').classList.contains('open')){if(e.key==='ArrowLeft')$('zoomPrev').click();if(e.key==='ArrowRight')$('zoomNext').click()}});
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.n;off.has(n)?off.delete(n):off.add(n);draw()};
+$('cities').onclick=e=>{const b=e.target.closest('.city');if(!b)return;city=b.dataset.c;fit=true;draw()};
+$('q').oninput=()=>{if($('q').value.trim())city='';fit=true;draw()};$('q').onkeydown=e=>{if(e.key==='Enter'){fit=true;draw()}};$('t').onchange=()=>{fit=true;draw()};
+draw();
+</script></body></html>
+,'i');
  const candidates=PHOTO_FILES.filter(name=>pattern.test(name));
  Promise.all(candidates.map(src=>new Promise(resolve=>{
   const im=new Image();im.onload=()=>resolve({src,ok:true});im.onerror=()=>resolve({src,ok:false});im.src='photos/'+src;
