@@ -79,7 +79,7 @@ const PHOTO_FILES=["127_a.jpg","127.jpeg","128_a.jpg","128_b.jpg","128_c.jpg","1
 const DM=[['повністю зруйновано','#c83e4d'],['значне пошкодження','#e58a3a'],['пошкоджено','#e3bf55'],['частково зруйновано','#9272b7'],['невідомо','#8b9299']];
 const COL=Object.fromEntries(DM);
 const PHOTO=(id)=>'photos/'+id+'.jpg';
-const map=L.map('map',{zoomControl:true}).setView([48.18,37.4],11);
+const map=L.map('map',{zoomControl:false}).setView([48.18,37.4],11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',subdomains:'abc',maxZoom:19}).addTo(map);
 const lg=L.layerGroup().addTo(map);
 let off=new Set(),city='',first=true;
